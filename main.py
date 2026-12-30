@@ -11,8 +11,8 @@ documents = [
     "Investing can help build wealth"
 ]
 
-# Define the search query
-query = "How can I earn money?"
+# Accept a search query from the user
+query = input("Enter your search query: ").strip()
 
 # Load the pretrained model
 print("Loading model...")
