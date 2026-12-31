@@ -1,7 +1,6 @@
-# Import required libraries
 from sentence_transformers import SentenceTransformer, util
 
-# Create a dataset of documents
+# Dataset
 documents = [
     "Python is a programming language",
     "Exercise improves physical health",
@@ -11,41 +10,38 @@ documents = [
     "Investing can help build wealth"
 ]
 
-# Accept a search query from the user
-query = input("Enter your search query: ").strip()
-
-# Load the pretrained model
-print("Loading model...")
+# Load model once
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
-# Convert documents into numerical vectors
+# Generate document embeddings once
 document_embeddings = model.encode(documents)
 
-# Convert search query into a numerical vector
-query_embedding = model.encode(query)
+# Reusable search function
+def search(query: str, top_k: int = 3):
 
-# Display embedding dimensions
-print("Document shape:", document_embeddings.shape)
-print("Query shape:", query_embedding.shape)
+    # Convert query into a vector
+    query_embedding = model.encode(query)
 
-# Calculate cosine similarity between query and documents
-scores = util.cos_sim(query_embedding, document_embeddings)
+    # Calculate similarity
+    scores = util.cos_sim(query_embedding, document_embeddings)[0]
 
-# Display similarity scores
-print("Similarity scores:", scores)
+    # Rank documents
+    ranked_indices = scores.argsort(descending=True)
 
-# Sort document indices from highest to lowest similarity
-ranked_indices = scores[0].argsort(descending=True)
+    # Store matching documents
+    results = []
 
-# Display the search query
-print("\nSearch Query:", query)
+    for index in ranked_indices[:top_k]:
+        results.append({
+            "document": documents[index],
+            "score": round(scores[index].item(), 4)
+        })
 
-# Display top 3 relevant documents
-print("\nTop 3 Search Results:")
+    # Return structured results
+    return results
 
-for index in ranked_indices[:3]:
-    # Extract similarity score
-    score = scores[0][index].item()
 
-    # Print document with rounded similarity score
-    print(f"{documents[index]} | Score: {score:.4f}")
+# Run only when executed directly
+if __name__ == "__main__":
+    query = input("Enter your search query: ")
+    print(search(query))
