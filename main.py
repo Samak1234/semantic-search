@@ -1,6 +1,7 @@
+# Import required libraries
 from sentence_transformers import SentenceTransformer, util
 
-# Dataset
+# Create a dataset of documents
 documents = [
     "Python is a programming language",
     "Exercise improves physical health",
@@ -10,25 +11,36 @@ documents = [
     "Investing can help build wealth"
 ]
 
-# Load model once
+# Load the pretrained model once
+print("Loading model...")
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
 # Generate document embeddings once
 document_embeddings = model.encode(documents)
 
-# Reusable search function
+# Display document embedding dimensions
+print("Document embeddings:", document_embeddings.shape)
+
+
+# Reusable semantic search function
 def search(query: str, top_k: int = 3):
 
-    # Convert query into a vector
+    # Step 1: Receive the search query
+    print("\n1. Query received:", query)
+
+    # Step 2: Convert query into a numerical vector
     query_embedding = model.encode(query)
+    print("2. Embedding shape:", query_embedding.shape)
 
-    # Calculate similarity
+    # Step 3: Calculate cosine similarity
     scores = util.cos_sim(query_embedding, document_embeddings)[0]
+    print("3. Similarity scores:", scores)
 
-    # Rank documents
+    # Step 4: Rank documents by similarity
     ranked_indices = scores.argsort(descending=True)
+    print("4. Ranked indices:", ranked_indices)
 
-    # Store matching documents
+    # Step 5: Retrieve top K results
     results = []
 
     for index in ranked_indices[:top_k]:
@@ -37,11 +49,14 @@ def search(query: str, top_k: int = 3):
             "score": round(scores[index].item(), 4)
         })
 
-    # Return structured results
+    # Display final results
+    print("5. Results returned:", results)
+
+    # Return results to FastAPI
     return results
 
 
-# Run only when executed directly
+# Allow standalone execution through terminal
 if __name__ == "__main__":
-    query = input("Enter your search query: ")
-    print(search(query))
+    query = input("Enter your search query: ").strip()
+    search(query)
