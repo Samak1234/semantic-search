@@ -23,7 +23,7 @@ print("Document embeddings:", document_embeddings.shape)
 
 
 # Reusable semantic search function
-def search(query: str, top_k: int = 3):
+def search(query: str, top_k: int = 3, threshold: float = 0.3):
 
     # Step 1: Receive the search query
     print("\n1. Query received:", query)
@@ -43,10 +43,20 @@ def search(query: str, top_k: int = 3):
     # Step 5: Retrieve top K results
     results = []
 
+    # Iterate through the top K ranked documents
     for index in ranked_indices[:top_k]:
+
+        # Extract similarity score
+        score = scores[index].item()
+
+        # Stop when similarity falls below threshold
+        if score < threshold:
+            break
+
+        # Store eligible documents and scores
         results.append({
             "document": documents[index],
-            "score": round(scores[index].item(), 4)
+            "score": round(score, 4)
         })
 
     # Display final results
